@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "865353866962",
+    "firebase_url": "https://edumissionlkv2-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "edumissionlkv2",
+    "storage_bucket": "edumissionlkv2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:865353866962:android:7c3db0252127eb702d970b",
+        "android_client_info": {
+          "package_name": "com.edumissionlk.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "865353866962-no8vi0cdbvgvv3c2lmgpg2dnkjtv54bd.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCp3zvOtaT4ghn_UVySQ4ysirceN7J1UAc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "865353866962-no8vi0cdbvgvv3c2lmgpg2dnkjtv54bd.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

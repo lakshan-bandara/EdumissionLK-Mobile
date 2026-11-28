@@ -2,6 +2,7 @@ package com.edumissionlk.app;
 
 import android.app.Dialog;
 import android.app.DownloadManager;
+import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
@@ -9,6 +10,7 @@ import android.os.Message;
 import android.view.ViewGroup;
 import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
+import android.webkit.JavascriptInterface;
 import android.webkit.URLUtil;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -18,13 +20,29 @@ import android.webkit.WebViewClient;
 import android.widget.Toast;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebChromeClient;
+import com.google.android.gms.auth.api.signin.GoogleSignIn;
+import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
+import com.google.android.gms.auth.api.signin.GoogleSignInClient;
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
+import com.google.android.gms.common.api.ApiException;
+import com.google.android.gms.tasks.Task;
 
 public class MainActivity extends BridgeActivity {
+    private static final int RC_GOOGLE_SIGN_IN = 9001;
+    private static final String WEB_CLIENT_ID = "865353866962-no8vi0cdbvgvv3c2lmgpg2dnkjtv54bd.apps.googleusercontent.com";
     private Dialog authDialog;
+    private GoogleSignInClient googleSignInClient;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // Configure Native Google Sign-In with Web Client ID from google-services.json
+        GoogleSignInOptions gso = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+                .requestIdToken(WEB_CLIENT_ID)
+                .requestEmail()
+                .build();
+        googleSignInClient = GoogleSignIn.getClient(this, gso);
         
         if (this.bridge != null && this.bridge.getWebView() != null) {
             WebView webView = this.bridge.getWebView();
@@ -48,8 +66,11 @@ public class MainActivity extends BridgeActivity {
                 .replace("; wv", "")
                 .replaceAll("Version/\\d+\\.\\d+\\s*", "");
             settings.setUserAgentString(cleanUserAgent);
+
+            // 3. Expose Native Google Auth Javascript Interface for 1-Tap Google Account Picker
+            webView.addJavascriptInterface(new NativeAuthBridge(), "NativeGoogleAuth");
             
-            // 3. Support Popup Windows (Required for Firebase Google signInWithPopup)
+            // 4. Support Popup Windows (fallback for web dialogs)
             webView.setWebChromeClient(new BridgeWebChromeClient(this.bridge) {
                 @Override
                 public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
@@ -103,7 +124,7 @@ public class MainActivity extends BridgeActivity {
                 }
             });
             
-            // 4. Download listener for A/L past papers & study pack PDFs
+            // 5. Download listener for A/L past papers & study pack PDFs
             webView.setDownloadListener(new DownloadListener() {
                 @Override
                 public void onDownloadStart(String url, String userAgent, String contentDisposition, String mimeType, long contentLength) {
@@ -125,6 +146,51 @@ public class MainActivity extends BridgeActivity {
                         Toast.makeText(getApplicationContext(), "Download error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                     }
                 }
+            });
+        }
+    }
+
+    public class NativeAuthBridge {
+        @JavascriptInterface
+        public void signIn() {
+            runOnUiThread(() -> {
+                if (googleSignInClient != null) {
+                    googleSignInClient.signOut().addOnCompleteListener(task -> {
+                        Intent signInIntent = googleSignInClient.getSignInIntent();
+                        startActivityForResult(signInIntent, RC_GOOGLE_SIGN_IN);
+                    });
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public boolean isAvailable() {
+            return true;
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+
+        if (requestCode == RC_GOOGLE_SIGN_IN) {
+            Task<GoogleSignInAccount> task = GoogleSignIn.getSignedInAccountFromIntent(data);
+            try {
+                GoogleSignInAccount account = task.getResult(ApiException.class);
+                if (account != null) {
+                    String idToken = account.getIdToken();
+                    sendJsEvent("window.onNativeGoogleSuccess && window.onNativeGoogleSuccess('" + idToken + "');");
+                }
+            } catch (ApiException e) {
+                sendJsEvent("window.onNativeGoogleError && window.onNativeGoogleError('" + e.getStatusCode() + "');");
+            }
+        }
+    }
+
+    private void sendJsEvent(String script) {
+        if (bridge != null && bridge.getWebView() != null) {
+            bridge.getWebView().post(() -> {
+                bridge.getWebView().evaluateJavascript(script, null);
             });
         }
     }
