@@ -5,7 +5,15 @@
   "server": {
     "url": "https://edumissionlk.site",
     "cleartext": true,
-    "androidScheme": "https"
+    "androidScheme": "https",
+    "allowNavigation": [
+      "edumissionlk.site",
+      "*.edumissionlk.site",
+      "*.firebaseapp.com",
+      "*.googleapis.com",
+      "*.google.com",
+      "accounts.google.com"
+    ]
   },
   "android": {
     "allowMixedContent": true,
