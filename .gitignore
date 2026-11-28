@@ -1,0 +1,16 @@
+node_modules/
+.DS_Store
+Thumbs.db
+
+# Android build outputs and caches
+android/.gradle/
+android/build/
+android/app/build/
+android/.idea/
+android/*.iml
+android/app/*.iml
+android/local.properties
+android/.cxx/
+
+# Gradle wrapper jar should NOT be ignored (GitHub Actions needs it!)
+!android/gradle/wrapper/gradle-wrapper.jar

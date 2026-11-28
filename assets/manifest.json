@@ -1,0 +1,21 @@
+{
+  "name": "EduMission LK - A/L Learning Hub",
+  "short_name": "EduMission LK",
+  "description": "Sri Lanka's #1 A/L Online Learning Platform & Student Productivity Hub",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#060913",
+  "theme_color": "#7c3aed",
+  "icons": [
+    {
+      "src": "/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
