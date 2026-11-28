@@ -15,6 +15,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "865353866962-ao7t3c5t6rg8441eqq1ptmtcqcuerqti.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.edumissionlk.app",
+            "certificate_hash": "a5ef115348552de8495813ca6e14c2ce0a7ef06b"
+          }
+        },
+        {
           "client_id": "865353866962-no8vi0cdbvgvv3c2lmgpg2dnkjtv54bd.apps.googleusercontent.com",
           "client_type": 3
         }
