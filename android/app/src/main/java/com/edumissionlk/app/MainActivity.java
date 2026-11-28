@@ -167,6 +167,15 @@ public class MainActivity extends BridgeActivity {
         public boolean isAvailable() {
             return true;
         }
+
+        @JavascriptInterface
+        public String getAppVersion() {
+            try {
+                return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            } catch (Exception e) {
+                return "2.0.0";
+            }
+        }
     }
 
     @Override
