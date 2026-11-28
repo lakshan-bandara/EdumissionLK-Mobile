@@ -28,6 +28,7 @@ public class MainActivity extends BridgeActivity {
         
         if (this.bridge != null && this.bridge.getWebView() != null) {
             WebView webView = this.bridge.getWebView();
+            webView.setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null);
             WebSettings settings = webView.getSettings();
             
             // 1. Enable DOM Storage, Database and Cookies for Firebase Authentication
